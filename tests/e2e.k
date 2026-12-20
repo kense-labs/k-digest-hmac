@@ -11,5 +11,9 @@ fn main() {
     assert(digest_hmac::hmac_diagnostic(digest_hmac::init(st, "unknown", "")) == "unsupported algorithm");
     assert(digest_hmac::update(st, "There") == 0 && digest_hmac::finish(st, tag) == 0 && tag[..] == expected);
     assert(digest_hmac::finish(st, tag) == 2 && digest_hmac::update(st, "") == 2 && tag[..] == expected);
+    var long_key: u8[65] = [65; 65]; var m120 = str(""); for i in 120 { m120.push(97); }
+    var tag2:     u8[32] = [0; 32]; assert(digest_hmac::authenticate(alg, long_key[..], m120, tag2) == 0);
+    var st2 = digest_hmac::State { .. }; assert(digest_hmac::init(st2, alg, long_key[..]) == 0 && digest_hmac::update(st2, m120[..30]) == 0 && digest_hmac::update(st2, m120[30..]) == 0);
+    var tag3: u8[32] = [0; 32]; assert(digest_hmac::finish(st2, tag3) == 0 && tag2[..] == tag3[..]);
     print("E2E OK");
 }
